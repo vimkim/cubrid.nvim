@@ -1,6 +1,6 @@
 # Neovim consumer specification
 
-The runtime-path plugin uses Neovim's built-in LSP and the separately installed [shared CUBRID server](https://github.com/vimkim/cubrid-language-tools). Current setup is in the [English README](../README.en.md) and [Korean README](../README.md). The original alpha design and dispatch are historical records. Each new ticket supplies its exact baseline and acceptance contract.
+The runtime-path plugin uses Neovim's built-in LSP and the separately installed [shared CUBRID server](https://github.com/vimkim/cubrid-language-tools). Current setup is in the [English README](../README.md) and [Korean README](../README.ko.md). The original alpha design and dispatch are historical records. Each new ticket supplies its exact baseline and acceptance contract.
 
 The shared engine owns [qualified coverage](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/coverage.en.md). Upgrade its core and matching worker, manifest, and runtime together using the [installation guide](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.en.md). Completion and authoring warnings do not imply native validity. [Acceptance evidence](acceptance.md#current-status-and-evidence-scope) records which engine each editor check used.
 

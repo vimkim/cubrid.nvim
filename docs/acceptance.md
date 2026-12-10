@@ -15,7 +15,7 @@ The evidence has separate scopes:
 - The [portable workflow](../.github/workflows/ci.yml) pins core `6be5d558efce6e5045d8f7122d4532e4e975192f` for schema connections, including bounded stdout publication. It does not establish v4 native success. Earlier portable results retain their recorded engine identity.
 - Older personal-profile checks remain evidence only for their recorded configurations and commits. No personal Neovim profile was changed or retested for this documentation update.
 
-Neovim 0.12.5 on Linux remains the tested platform. Other versions and platforms require their own checks. Current configuration instructions are in the [English README](../README.en.md) and [Korean README](../README.md).
+Neovim 0.12.5 on Linux remains the tested platform. Other versions and platforms require their own checks. Current configuration instructions are in the [English README](../README.md) and [Korean README](../README.ko.md).
 
 ## Copilot warning coexistence
 
@@ -411,3 +411,11 @@ The test drives the public connection command through a PTY. It observes command
 The package at `/tmp/n642-package/cubrid.nvim.tar.gz` was extracted and compared to the source files before running `tests/run-portable.sh`. The isolated profile and suite output are under `/tmp/n642-package/profile` and `/tmp/n642-package/portable.log`. These checks cover the local Neovim version; other versions and third-party command-line autocmd interactions remain unverified.
 
 Independent review of `f76c2087a3903580216ba65aabf56336b542d8b3` found no production defect or added explanatory comments. It proved that the new native test runner could accept an old receipt after an editor failure. The runner now rejects nonempty test directories and checks the editor exit status. The coordinator's fresh native prompt test passed at `/tmp/cubrid-visible-command-X42si2/independent-native-final`; the stale directory rejection is in `rejected-stale-marker.log` under the same task root.
+
+## README layout and just recipes
+
+This change starts at `6bb587d8f5b6d7fdbd1eb3f2e09e8e6506f6b94a` and touches no runtime or test file. `README.md` is now the English README and `README.ko.md` is the Korean README, replacing `README.en.md` and the Korean `README.md`. Both share a light and dark hero, an Archify architecture diagram generated from `assets/readme/source/how-it-works.json`, and the same section order. The package inventory in `scripts/package.sh` and `scripts/verify-package.py` and the README links in `docs/` follow the rename.
+
+The new `justfile` exposes `test`, `test-all`, `package`, `readme-diagrams` and `clean`. `scripts/test.sh` supplies a fresh `/tmp` test directory and the `cubrid-language-server` on `PATH` when `CUBRID_TEST_DIR` and `CUBRID_TEST_SERVER` are unset. A longer default directory made the schema fixture fail with `E247` because its Unix socket path exceeded the length limit.
+
+On Neovim 0.12.6, `just test` passed the complete portable suite in 95 seconds. `just package` verified 53 packaged files, including both READMEs. `just test-all` passed the portable suite and then failed `native-settings` because no `CUBRID-S1001` diagnostic arrived. The same test on the unchanged `6bb587d` checkout failed the same way, so the native worker and runtime on this host, not this change, cause the failure. The remaining native cases did not run. Archify `finalize` passed all four gates with 19 verified source references at `6bb587d`.

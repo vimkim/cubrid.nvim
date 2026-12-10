@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "cubrid.nvim architecture",
+    "locale": "en",
+    "output": ".archify/how-it-works/how-it-works.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/vimkim/cubrid.nvim.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "6bb587d8f5b6d7fdbd1eb3f2e09e8e6506f6b94a"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "buffer",
+      "type": "frontend",
+      "label": "Neovim buffer",
+      "sublabel": ".sql / .csql",
+      "tag": "filetype cubrid",
+      "sources": [
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 294,
+          "end_line": 297,
+          "label": "vim.filetype.add"
+        },
+        {
+          "path": "syntax/cubrid.vim",
+          "line": 1,
+          "end_line": 14,
+          "label": "lexical syntax"
+        },
+        {
+          "path": "indent/cubrid.vim",
+          "line": 1,
+          "end_line": 18,
+          "label": "indent rules"
+        }
+      ]
+    },
+    {
+      "id": "plugin",
+      "type": "backend",
+      "label": "cubrid.setup()",
+      "sublabel": "options, commands",
+      "tag": "trusted Lua",
+      "sources": [
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 286,
+          "end_line": 310,
+          "label": "setup()"
+        },
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 222,
+          "end_line": 228,
+          "label": "user commands"
+        },
+        {
+          "path": "lua/cubrid/connections.lua",
+          "line": 106,
+          "end_line": 123,
+          "label": "publish snapshot"
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "Native LSP client",
+      "sublabel": "lsp/cubrid.lua",
+      "tag": "vim.lsp.enable",
+      "sources": [
+        {
+          "path": "lsp/cubrid.lua",
+          "line": 1,
+          "label": "native config"
+        },
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 238,
+          "end_line": 283,
+          "label": "lsp_config()"
+        },
+        {
+          "path": "lua/cubrid/completion.lua",
+          "line": 120,
+          "end_line": 141,
+          "label": "omnifunc request"
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "type": "backend",
+      "label": "Discovery",
+      "sublabel": "server, worker, runtime",
+      "tag": "PATH + manifest",
+      "sources": [
+        {
+          "path": "lua/cubrid/environment.lua",
+          "line": 14,
+          "end_line": 96,
+          "label": "resolve()"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "label": "cubrid-language-server",
+      "sublabel": "separate install",
+      "tag": "stdio",
+      "sources": [
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 231,
+          "end_line": 235,
+          "label": "vim.lsp.rpc.start"
+        },
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 268,
+          "end_line": 275,
+          "label": "before_init settings"
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "external",
+      "label": "Native parser worker",
+      "sublabel": "strict diagnostics",
+      "tag": "optional",
+      "sources": [
+        {
+          "path": "lua/cubrid/environment.lua",
+          "line": 78,
+          "end_line": 96,
+          "label": "worker + manifest paths"
+        },
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 44,
+          "end_line": 46,
+          "label": "parserWorker setting"
+        }
+      ]
+    },
+    {
+      "id": "exporter",
+      "type": "external",
+      "label": "cubrid-schema",
+      "sublabel": "runs csql",
+      "tag": ":CubridConnect",
+      "sources": [
+        {
+          "path": "lua/cubrid/connections.lua",
+          "line": 143,
+          "end_line": 147,
+          "label": "vim.system export"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "CUBRID database",
+      "sublabel": "catalog only",
+      "tag": "fixed queries",
+      "sources": [
+        {
+          "path": "doc/cubrid.txt",
+          "line": 176,
+          "label": "fixed catalog queries"
+        },
+        {
+          "path": "lua/cubrid/connections.lua",
+          "line": 143,
+          "end_line": 147,
+          "label": "--csql exporter call"
+        }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "type": "database",
+      "label": "Schema snapshot",
+      "sublabel": "private temp JSON",
+      "sources": [
+        {
+          "path": "lua/cubrid/init.lua",
+          "line": 150,
+          "end_line": 160,
+          "label": "schemaSnapshot setting"
+        },
+        {
+          "path": "lua/cubrid/connections.lua",
+          "line": 69,
+          "label": "cubrid.reloadSchema"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Neovim process",
+      "wraps": [
+        "buffer",
+        "plugin",
+        "client",
+        "discovery"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "open",
+      "from": "buffer",
+      "to": "client",
+      "label": "attach",
+      "variant": "emphasis"
+    },
+    {
+      "id": "enable",
+      "from": "plugin",
+      "to": "client",
+      "label": "enable"
+    },
+    {
+      "id": "resolve",
+      "from": "client",
+      "to": "discovery",
+      "label": "resolve paths"
+    },
+    {
+      "id": "lsp",
+      "from": "client",
+      "to": "server",
+      "label": "LSP over stdio",
+      "variant": "emphasis"
+    },
+    {
+      "id": "parse",
+      "from": "server",
+      "to": "worker",
+      "label": "parse",
+      "variant": "dashed"
+    },
+    {
+      "id": "connect",
+      "from": "plugin",
+      "to": "exporter",
+      "label": "run, read stdout",
+      "variant": "dashed"
+    },
+    {
+      "id": "catalog",
+      "from": "exporter",
+      "to": "db",
+      "label": "catalog queries",
+      "variant": "dashed"
+    },
+    {
+      "id": "read",
+      "from": "server",
+      "to": "snapshot",
+      "label": "schemaSnapshot"
+    },
+    {
+      "id": "write",
+      "from": "plugin",
+      "to": "snapshot",
+      "label": "write JSON"
+    }
+  ]
+}

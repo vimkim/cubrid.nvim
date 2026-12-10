@@ -1,24 +1,30 @@
-# CUBRID for Neovim
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="cubrid.nvim: Neovim plugin for CUBRID SQL with highlighting, indentation, and LSP completion">
+  </picture>
+</p>
 
-[English](README.en.md) | 한국어
+<p align="center"><strong>English</strong> · <a href="./README.ko.md">한국어</a></p>
 
-[cubrid.nvim](https://github.com/vimkim/cubrid.nvim)은 `.sql`과 `.csql` 파일에 구문 색상과 들여쓰기를 적용하고, 별도로 설치한 CUBRID 언어 서버로 자동 완성과 진단을 제공합니다. 버퍼의 SQL은 실행하지 않습니다. 선택적 스키마 내보내기 도구는 CUBRID에 접속하여 고정된 카탈로그 질의를 실행합니다. Neovim 0.12.5에서 테스트했습니다.
+[cubrid.nvim](https://github.com/vimkim/cubrid.nvim) gives `.sql` and `.csql` files the `cubrid` filetype with lexical highlighting and indentation. Completion and diagnostics come from a separately installed CUBRID language server through Neovim's native LSP client.
 
-## 언어 지원과 업그레이드
+## How it works
 
-공유 서버가 자동 완성, 구문 진단, 보수적인 `CUBRID-A` 작성 경고를 담당합니다. SHOW와 옵티마이저 힌트의 자동 완성 범위는 네이티브 검사 범위보다 넓습니다. 작성 경고를 수정한 뒤에도 지원 범위 밖이라는 진단은 남을 수 있습니다.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/how-it-works-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/how-it-works-light.svg">
+    <img src="./assets/readme/how-it-works-light.svg" width="100%" alt="cubrid.nvim architecture: setup() enables the native LSP client, which starts cubrid-language-server over stdio, and :CubridConnect runs cubrid-schema to build a schema snapshot">
+  </picture>
+</p>
 
-현재 코어의 검증 범위는 Linux x86-64의 `cubrid-11.5.0.2704-cc94778` 프로필과 `bounded-query-dml-schema-engineer-ordered-v4` 리비전입니다. 최상위 리터럴 `SELECT` 바로 뒤에 인수 없는 `/*+ ORDERED */` 하나를 허용합니다. 이 형태에서는 `FROM`, 조인, 다른 힌트를 지원하지 않습니다. 네이티브 SHOW 검사는 `SHOW TRACE`만 지원합니다. 정확한 제한은 [검증 범위 문서](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/coverage.md)를 참고하세요. SQL 포맷팅과 의미·스타일 린트는 향후 작업입니다.
+`setup()` registers the `cubrid` filetype and enables the shipped `lsp/cubrid.lua` configuration. When a CUBRID buffer opens, the client finds `cubrid-language-server` and an optional native parser worker, then starts the server over stdio. `:CubridConnect` runs `cubrid-schema`, which sends fixed catalog queries through CSQL. The plugin saves its output as a private snapshot for schema completion and never runs SQL from the buffer.
 
-v4로 업그레이드할 때는 일치하는 코어와 네이티브 워커, 매니페스트, 검증된 런타임을 함께 설치하세요. [공유 엔진 설치 안내](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.md)를 따르세요. 이 플러그인을 업데이트하거나 `just sync`를 실행해도 워커를 다시 빌드하지 않습니다. v3 워커는 v4 범위를 제공하지 않습니다. Python 휠에는 네이티브 자산이 없으며, `--version`의 `0.1.0.dev0`만으로는 소스 커밋이나 검증 범위 리비전을 알 수 없습니다.
+## Quickstart
 
-[인수 증거](docs/acceptance.md#current-status-and-evidence-scope)는 이전 Neovim, Blink, 격리된 LazyVim 검증과 현재 코어 범위를 구분합니다. 해당 에디터 검증은 이전 엔진을 사용했습니다. 새로운 v4 검증이나 개인 프로필 검증을 뜻하지 않습니다.
-
-## LazyVim 또는 lazy.nvim으로 설치
-
-Python 3.10 이상과 선택적 `lsp` 의존성을 포함한 공유 언어 서버를 설치하세요. [공유 엔진 설치 안내](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.md)를 참고하세요. 서버는 플러그인과 별도로 설치합니다. 엄격한 구문 진단에는 검증된 네이티브 파서 워커와 일치하는 런타임도 별도로 필요합니다. 키워드 자동 완성에는 필요하지 않습니다.
-
-LazyVim에서는 `~/.config/nvim/lua/plugins/cubrid.lua`와 같은 파일에 다음 설정을 추가하세요. lazy.nvim을 직접 사용한다면 lazy.nvim 설정에 이 spec을 추가하세요. `lazy = false`는 시작할 때 `.sql`과 `.csql` 파일 형식을 등록합니다.
+Install `cubrid-language-server` with the [shared engine installation guide](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.en.md). Add this spec to `~/.config/nvim/lua/plugins/cubrid.lua` in LazyVim, or to your lazy.nvim configuration:
 
 ```lua
 return {
@@ -31,13 +37,31 @@ return {
 }
 ```
 
-설정 방법은 [LazyVim 플러그인 설정](https://www.lazyvim.org/configuration/plugins)과 [lazy.nvim spec 사용법](https://lazy.folke.io/spec)을 참고하세요. 별도의 nvim-lspconfig 설정이나 Blink 소스는 필요하지 않습니다.
+`lazy = false` registers the `.sql` and `.csql` filetypes at startup. Open a `.sql` file and run `:CubridDoctor` to check the server and native worker.
 
-플러그인은 Neovim의 `PATH`에서 `cubrid-language-server`를 찾습니다. 로컬 소스에서 `just sync`로 설치한 패키지의 메타데이터를 읽고 기록된 소스 디렉터리의 `native/parser-worker/build/parser-worker`를 찾습니다. 인접한 `manifest.json`의 `runtimePrefix`에서 런타임 경로를 읽습니다. `just sync`는 네이티브 워커를 빌드하지 않습니다. [공유 엔진 설치 안내](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.md)를 참고하세요.
+## Language support and upgrades
 
-휠이나 패키지 인덱스에서 설치했거나 로컬 네이티브 빌드가 없다면 신뢰하는 Lua 설정에 절대 경로 `parser_worker`와 `runtime_prefix`를 함께 지정하세요. 절대 경로 `server_path`도 지정할 수 있습니다. 활성화 시 서버나 네이티브 필수 파일이 없으면 GitHub 설치 안내와 재시도 방법을 경고로 표시합니다. 검색에 실패하면 엄격한 구문 진단은 사용할 수 있지만 키워드 자동 완성은 계속 사용할 수 있습니다. 같은 오류는 버퍼나 설정이 갱신되어도 반복하지 않습니다. 설치나 경로를 수정한 뒤 `:CubridRestart`로 다시 시도하세요. `:CubridDoctor` 또는 `:checkhealth cubrid`로 설치와 네이티브 진단을 확인하세요.
+Neovim 0.12.5 on Linux is the tested platform.
 
-서버가 `PATH`에 없다면 `opts`의 `server_path`에 절대 경로를 지정하세요. 예를 들면 다음과 같습니다.
+The shared server owns completion, syntax diagnostics, and conservative `CUBRID-A` authoring warnings. SHOW and optimizer-hint suggestions cover more syntax than the native checker accepts. Correcting an authoring warning can leave an unsupported-coverage diagnostic.
+
+Current core coverage is `bounded-query-dml-schema-engineer-ordered-v4` for `cubrid-11.5.0.2704-cc94778` on Linux x86-64. It admits one argument-free `/*+ ORDERED */` immediately after a top-level literal `SELECT`. `FROM`, joins, and other hints remain unsupported in that form. Native SHOW coverage is only `SHOW TRACE`. See the [qualified coverage reference](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/coverage.en.md) for exact limits. SQL formatting and semantic or style linting remain future work.
+
+For a v4 upgrade, install the matching core and native worker with its manifest and qualified runtime. Follow the [shared engine installation guide](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.en.md). Updating this plugin or running `just sync` in the cubrid-language-tools checkout does not rebuild the worker. A v3 worker does not supply v4 coverage. The Python wheel contains no native assets, and `--version` still reports `0.1.0.dev0`, which identifies neither the source commit nor coverage revision.
+
+[Acceptance evidence](docs/acceptance.md#current-status-and-evidence-scope) distinguishes the earlier Neovim, Blink, and isolated LazyVim checks from current core coverage. Those editor checks used earlier engines. They are not a new v4 or personal-profile acceptance run.
+
+## Configure the server and file types
+
+Install Python 3.10 or later and the shared language server with its optional `lsp` dependencies. Follow the [shared engine installation guide](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.en.md). The server is installed separately from this plugin. A qualified native parser worker and matching runtime are also separate and are needed for strict syntax diagnostics, not keyword completion.
+
+See the [LazyVim plugin configuration](https://www.lazyvim.org/configuration/plugins) and [lazy.nvim spec usage](https://lazy.folke.io/spec) for plugin configuration. No separate nvim-lspconfig configuration or Blink source is required.
+
+The plugin finds `cubrid-language-server` on Neovim's `PATH`. For a local source installation made with `just sync` in the cubrid-language-tools checkout, it reads the installed package metadata and looks for `native/parser-worker/build/parser-worker` under the recorded source directory. It reads `runtimePrefix` from the adjacent `manifest.json`. `just sync` does not build the native worker. See the [shared engine installation guide](https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.en.md).
+
+For a wheel or index installation, or if the local native build is gone, set both `parser_worker` and `runtime_prefix` to absolute paths in trusted Lua setup. You can also set an absolute `server_path`. On activation, missing server or native prerequisites produce a warning with the GitHub installation guide and retry steps. If discovery fails, strict syntax diagnostics are unavailable while keyword completion remains available. Unchanged failures do not repeat across buffers or settings updates. After repair, run `:CubridRestart` to retry. Run `:CubridDoctor` or `:checkhealth cubrid` to inspect the installation and a private native diagnostic probe.
+
+If the server is not on `PATH`, set its absolute `server_path` in `opts`. For example:
 
 ```lua
 opts = {
@@ -47,36 +71,37 @@ opts = {
 }
 ```
 
-`.sql`과 `.csql`은 기본적으로 `cubrid` 파일 형식으로 감지됩니다. `.csql`만 사용하려면 플러그인 spec의 `opts`를 다음과 같이 설정하세요. 기존 버퍼는 다시 열어야 합니다.
+Both `.sql` and `.csql` use the `cubrid` filetype by default. To use only `.csql`, set `opts` in the plugin spec as follows. Reopen existing buffers after changing the setting.
 
 ```lua
 opts = { file_extensions = { '.csql' } }
 ```
 
-`.sql`만 선택하려면 `{ '.sql' }`, 자동 연결을 모두 끄려면 `{}`를 사용하세요. 목록은 기본값을 대체하며, 확장자는 소문자로 지정합니다. 파일 이름의 대소문자는 구분하지 않습니다. 기존 `sql` 옵션은 오류가 발생합니다. `file_extensions`로 변경하세요.
+Use `{ '.sql' }` for SQL only, or `{}` to disable both automatic associations. The list replaces the defaults. Enter lowercase suffixes; filename matching is case-insensitive. The old `sql` option is rejected. Replace it with `file_extensions`.
 
-다른 파일 형식이나 LSP 클라이언트가 감지되면 경고합니다. `copilot` 클라이언트는 경고에서 제외합니다. 파일 형식 규칙을 수정하거나 서버 하나를 선택하세요. 자동 연결을 끄려면 `file_extensions`에서 해당 확장자를 제거하고 파일을 다시 여세요. 서버가 없으면 설치하거나 신뢰하는 `server_path`를 설정한 뒤 `:CubridRestart`를 실행하세요.
+The plugin warns when it observes another filetype or LSP client, except for the `copilot` client. Resolve the filetype rule or choose one server. To disable an automatic association, remove its suffix from `file_extensions` and reopen the file. If the server is missing, install it or set a trusted `server_path`, then run `:CubridRestart`.
 
-이 플러그인은 알파 버전입니다. 서버는 지원하지 않는 구문 범위와 네이티브 런타임 오류를 진단으로 표시합니다. 진단이 없더라도 모든 SQL이 검증된 것은 아닙니다. 색상과 들여쓰기는 어휘 기반으로 적용합니다.
+This is an alpha release. The server reports unsupported syntax coverage and native runtime failures as diagnostics. An empty diagnostic list does not certify all SQL. Highlighting and indentation are lexical.
 
-삽입 모드에서 `CTRL-X CTRL-O`를 누르고 `CTRL-N`으로 항목을 선택한 다음 `CTRL-Y`로 적용합니다. CUBRID 클라이언트가 연결된 동안 플러그인이 버퍼의 `omnifunc`를 사용합니다. 연결이 끝나면 이전 값을 복원하며, 사용자가 바꾼 값은 유지합니다. CTRL-Y는 커서 뒤의 텍스트를 포함하여 지원하는 한 줄 편집의 전체 범위를 적용합니다. Space나 Escape로 메뉴를 닫으면 Neovim의 미리보기 접미사가 버퍼에 남을 수 있습니다. 여러 줄 편집과 그 밖의 지원하지 않는 완성 항목은 알림으로 표시하며 부분 메뉴를 열지 않습니다.
+In insert mode, use `CTRL-X CTRL-O`, select a candidate with `CTRL-N`, and accept it with `CTRL-Y`. The plugin owns the buffer-local `omnifunc` while its CUBRID client is attached. It restores the previous value on detach unless you changed it. CTRL-Y applies the full supported single-line edit, including text after the cursor. Space or Escape can discard the menu while leaving a native preview suffix in the buffer. Multiline and other unsupported completion items are reported without opening a partial menu.
 
-## 로컬 설치
+## Install from an archive
 
-압축 파일을 Neovim의 패키지 디렉터리에 풉니다. 경로와 서버 실행 파일을 실제 설치 위치로 바꿉니다.
+Build the archive with `just package`. It writes `dist/cubrid.nvim.tar.gz` and checks every packaged file against the checkout. Extract the archive into Neovim's package directory. Replace the paths with your installation paths.
 
 ```sh
+just package
 mkdir -p ~/.local/share/nvim/site/pack/local/start/cubrid.nvim
-tar -xzf cubrid.nvim-alpha.tar.gz -C ~/.local/share/nvim/site/pack/local/start/cubrid.nvim
+tar -xzf dist/cubrid.nvim.tar.gz -C ~/.local/share/nvim/site/pack/local/start/cubrid.nvim
 ```
 
-Neovim을 시작하고 `:helptags ALL`을 실행하여 도움말을 색인합니다. 위 안내에 따라 신뢰하는 사용자 Lua에서 플러그인을 설정하세요.
+Start Neovim and run `:helptags ALL` to index the help. Configure the plugin in trusted user Lua as described above.
 
-## Neovim 기본 LSP 설정 사용
+## Use native LSP configuration
 
-`setup()`은 함께 제공하는 `lsp/cubrid.lua` 설정을 활성화합니다. Neovim이 연결과 서버 프로세스를 관리합니다. `vim.lsp.enable('cubrid')`를 다시 호출해도 기본 클라이언트를 재사용합니다. nvim-lspconfig나 Blink는 필수 의존성이 아닙니다.
+`setup()` enables the shipped `lsp/cubrid.lua` configuration. Neovim owns activation and server processes. Calling `vim.lsp.enable('cubrid')` again reuses the same default client. Neither nvim-lspconfig nor Blink is required.
 
-직접 활성화하려면 파일을 열기 전에 신뢰하는 사용자 Lua 설정에 다음 코드를 추가하세요.
+To let native configuration control activation, use this trusted user configuration before opening files:
 
 ```lua
 require('cubrid').setup({ auto_start = false })
@@ -87,21 +112,19 @@ vim.lsp.config('cubrid', {
 vim.lsp.enable('cubrid')
 ```
 
-`auto_start = false`는 자동 활성화를 생략합니다. 외부에서 활성화한 설정이나 실행 중인 클라이언트를 끄지는 않습니다. 중지하려면 `vim.lsp.enable('cubrid', false)`를 호출하세요. `:CubridRestart`는 기존 클라이언트를 중지한 뒤 설정을 다시 활성화합니다.
+`auto_start = false` skips automatic enable. It does not disable an externally enabled configuration or stop an existing client. Use `vim.lsp.enable('cubrid', false)` to disable it. `:CubridRestart` explicitly enables the configuration again after stopping its clients.
 
-`setup()` 없이도 `cubrid` 파일 형식인 버퍼에서 `vim.lsp.enable('cubrid')`를 사용할 수 있습니다. 직접 파일 형식 규칙을 추가하거나 `:setfiletype cubrid`를 실행하세요. 확장자의 자동 연결은 `setup()`이 설정합니다.
+Without `setup()`, `vim.lsp.enable('cubrid')` also works for buffers already marked `cubrid`. Add your own filetype rule or use `:setfiletype cubrid`. Automatic extension selection belongs to `setup()`.
 
-`cmd`, `capabilities`, `on_attach`, `settings`는 `setup()` 전후 어느 쪽에서든 기본 LSP API로 지정할 수 있습니다. 활성화하거나 CUBRID 버퍼를 열기 전에 지정하세요. 기본 LSP 설정 변경은 새 클라이언트에 적용되므로 실행 중인 서버에는 `:CubridRestart`로 반영합니다. Neovim의 병합 순서에 따라 `vim.lsp.config('cubrid', ...)`가 런타임 설정과 `vim.lsp.config('*', ...)`보다 우선합니다. 나중의 기본 LSP 설정 호출은 앞선 호출과 병합됩니다.
+Native `cmd`, `capabilities`, `on_attach`, and `settings` overrides work whether configured before or after `setup()`. Set them before enabling or opening a CUBRID buffer. Changes to native configuration affect new clients; run `:CubridRestart` to apply them to a running client. Native configuration uses Neovim's merge order, with `vim.lsp.config('cubrid', ...)` above runtime configuration and `vim.lsp.config('*', ...)`. Later native calls merge into earlier calls. A server-specific `settings.cubrid` value overrides the corresponding trusted setup option. Omitted setup options are removed on each `setup()` call; native overrides remain. Both initialization options and subsequent settings notifications contain the complete effective CUBRID settings.
 
-서버별 `settings.cubrid` 값은 해당 Lua setup 옵션보다 우선합니다. `setup()`을 다시 호출하면 생략한 setup 옵션은 제거되지만 기본 LSP API에서 지정한 값은 유지됩니다. 초기화 옵션과 이후 설정 알림에는 유효한 CUBRID 설정 전체를 보냅니다.
+The plugin uses `before_init` to prepare those settings and `on_exit` to report failure. If you replace either callback, chain the existing callback. `on_attach` is free for your mappings; manual completion uses separate attachment events.
 
-플러그인의 `before_init`은 설정을 준비하고 `on_exit`는 실패를 알립니다. 둘 중 하나를 재정의할 때는 기존 콜백도 호출하세요. `on_attach`는 사용자 키 매핑에 사용할 수 있습니다. 수동 완성 기능은 별도의 연결 이벤트로 관리합니다.
+The default root is the working directory at the first setup or native configuration load. Changing directories keeps one client. An explicit `root_dir` or root callback can create clients for separate roots. With multiple clients, `:CubridReloadSchema` uses the current buffer's client, and `:CubridRestart` restarts all enabled CUBRID clients.
 
-기본 루트는 최초 setup 또는 기본 LSP 설정 로드 시점의 작업 디렉터리입니다. 디렉터리를 바꿔도 클라이언트 하나를 유지합니다. `root_dir` 또는 루트 콜백을 직접 지정하면 루트별 클라이언트를 사용할 수 있습니다. 이 경우 `:CubridReloadSchema`는 현재 버퍼의 클라이언트를 사용하고 `:CubridRestart`는 CUBRID 클라이언트를 모두 다시 시작합니다.
+## Use LazyVim and Blink
 
-## LazyVim과 Blink 사용
-
-`lua/plugins/cubrid.lua`에 로컬 플러그인 설정을 추가하고 체크아웃 경로를 실제 위치로 바꾸세요. LazyVim의 기존 LSP 설정과 완성 기능을 사용합니다.
+Add a local plugin specification under `lua/plugins/cubrid.lua`. Replace the checkout path. This uses LazyVim's existing LSP configuration and completion integration:
 
 ```lua
 return {
@@ -121,26 +144,44 @@ return {
 }
 ```
 
-LazyVim이 `cubrid`를 설정하고 활성화합니다. `mason = false`는 별도로 설치한 서버를 사용하게 합니다. 별도의 `vim.lsp.start()` 호출을 추가하지 마세요. 기본 LSP 옵션은 `servers.cubrid` 아래에 지정합니다. Blink는 일반 `lsp` 소스를 사용하며 CUBRID 전용 완성 소스가 필요하지 않습니다. LazyVim 외부에서는 `require('blink.cmp').get_lsp_capabilities()`를 기본 LSP의 `capabilities`에 전달할 수 있습니다. `CTRL-X CTRL-O` 수동 완성도 계속 사용할 수 있습니다.
+LazyVim configures and enables `cubrid`. `mason = false` keeps installation external. Do not add a second manual `vim.lsp.start()` call. Put native overrides under `servers.cubrid`. Blink uses its ordinary `lsp` source; no CUBRID-specific completion source is needed. Outside LazyVim, Blink users can pass `require('blink.cmp').get_lsp_capabilities()` as the native `capabilities` option. The manual `CTRL-X CTRL-O` menu remains available.
 
-SHOW와 힌트 작성 지원이 포함된 공유 서버는 SHOW 명령, 옵티마이저 힌트, `CUBRID-A` 작성 경고를 제공합니다. 플러그인은 서버 결과를 전달합니다. 작성 경고를 수정해도 네이티브 검증 범위 밖이라는 경고는 남을 수 있습니다. 진단이 없다는 사실이 모든 SQL의 유효성을 보장하지는 않습니다.
+A shared server with SHOW/hint authoring support supplies SHOW commands, optimizer hints, and `CUBRID-A` authoring warnings. The plugin forwards these results. An unsupported-coverage warning can remain after an authoring warning is corrected. An empty diagnostic list does not establish complete native SQL coverage.
 
-테스트한 플랫폼은 Linux의 Neovim 0.12.5입니다. 플러그인 테스트는 이전 버전이나 LazyVim 배포판 전체의 시작 과정을 검증하지 않습니다. 별도의 격리된 LazyVim 검증은 인수 보고서에 기록된 설정을 대상으로 합니다. 설치 아티팩트와 별도 완성 검증 결과는 [인수 증거](docs/acceptance.md)를 참조하세요.
+Neovim 0.12.5 on Linux is the tested platform. The plugin suite does not verify earlier versions or full LazyVim distribution startup. The separate isolated LazyVim check covers the configuration recorded in the acceptance report. See [acceptance evidence](docs/acceptance.md) for the installed artifact checks and independent completion verification.
 
-## 접속하여 스키마 자동 완성 사용
+## Connect for schema completion
 
-`cubrid-schema`가 포함된 공유 language-tools 버전을 설치하고 Neovim의 `PATH`에서 해당 명령과 CSQL을 찾을 수 있게 설정하세요. CUBRID 버퍼에서 `:CubridConnect`를 실행합니다. `csql -udba demodb@localhost -C`와 같은 명령을 입력한 뒤 비밀번호를 입력합니다. 명령은 편집할 때 화면에 표시되며 별도의 비밀번호 입력은 가려집니다. 명령에 `-p`로 입력한 비밀번호는 보이므로 별도의 비밀번호 입력을 사용하세요. 명령을 비우거나 Escape를 누르면 선택을 취소합니다. 비밀번호를 비우면 명령에 포함된 비밀번호를 사용하며, 없으면 비밀번호 없이 접속합니다. 명령과 비밀번호는 입력 기록과 Ex 명령 기록에 남지 않습니다.
+Install a shared language-tools version that includes `cubrid-schema`, and make it and CSQL available on Neovim's `PATH`. Open a CUBRID buffer and run `:CubridConnect`. Enter a command such as `csql -udba demodb@localhost -C`, then enter the password. The command is visible while you edit it; the separate password prompt masks its input. An inline `-p` password is visible, so prefer the separate password prompt. An empty command or Escape cancels the selection. An empty password uses an inline password if supplied, or no password. The command and password do not enter input history or Ex history.
 
-내보내기 도구는 지원하는 CSQL 접속 옵션과 고정된 카탈로그 질의를 사용합니다. 버퍼의 SQL은 실행하지 않습니다. 도구 요청은 표준 입력으로 전달하지만, CSQL에는 비밀번호를 일시적인 프로세스 인수로 전달합니다. 사용 환경에 맞는 호스트와 계정을 선택하세요.
+The exporter accepts supported CSQL connection options and runs its own fixed catalog queries. It does not run SQL from the buffer. The exporter request is sent on standard input. CSQL receives its password as a transient process argument. Use an appropriate local host and account for your environment.
 
-`:CubridRefreshSchema`는 메타데이터를 다시 가져옵니다. 갱신에 실패하면 마지막 성공 결과로 자동 완성을 유지하고 `:CubridSchemaStatus`가 `stale`을 표시합니다. 다른 접속으로 전환하다 실패하면 이전 스키마를 지웁니다. `:CubridDisconnect`는 설정된 오프라인 스냅샷을 복원합니다. `:CubridReloadSchema`는 기존 스냅샷만 다시 읽고 데이터베이스에서 가져오지 않습니다.
+`:CubridRefreshSchema` fetches metadata again. If refresh fails, completion keeps the last successful schema and `:CubridSchemaStatus` reports `stale`. A failed switch clears the previous schema. `:CubridDisconnect` restores the configured offline snapshot. `:CubridReloadSchema` only reloads an existing snapshot and does not fetch from the database.
 
-직접 선택한 접속은 연결 해제할 때까지 해당 LSP 클라이언트에 연결된 모든 버퍼의 스냅샷을 대체합니다. 접속을 분리하려면 기본 LSP 루트를 별도로 설정하세요. 버퍼에 CUBRID 클라이언트가 여러 개 연결되어 있으면 선택 창이 나타납니다. 메타데이터가 설정되지 않은 클라이언트의 첫 연결 때 한 번 입력받으려면 `schema_prompt = true`로 설정하세요. 기본값은 `false`입니다.
+A live connection overrides snapshot selection for every buffer attached to that LSP client until disconnect. Configure separate native roots for independent connections. If a buffer has several CUBRID clients, the command asks you to select one. To prompt once when an eligible client first attaches without configured metadata, set `schema_prompt = true`. The default is `false`.
 
-신뢰하는 Lua 설정에서 `schema_exporter`와 `csql_path`에 실행 파일의 절대 경로를 지정할 수 있습니다. 기본값은 `PATH`의 `cubrid-schema`와 `csql`입니다. `schema_timeout` 기본값은 5초이며 0보다 크고 300 이하의 값을 허용합니다. 플러그인은 접근이 제한된 임시 스냅샷을 만들고 세션 종료 시 제거합니다. 프로젝트 파일로 실행 파일이나 인증 정보를 지정할 수 없습니다.
+Trusted setup can set `schema_exporter` and `csql_path` to absolute executable paths. Their defaults are `cubrid-schema` and `csql` on `PATH`. `schema_timeout` defaults to 5 seconds and accepts positive values up to 300. The plugin writes private temporary snapshots and removes them when the session ends. Project files cannot select executables or credentials.
 
-## 스키마와 명령
+## Schema and commands
 
-`schema_snapshot`을 생략하면 각 파일의 프로젝트 설정에서 스냅샷을 찾습니다. 절대 경로를 지정하면 모든 파일에 적용합니다. `vim.NIL`은 스키마를 비활성화합니다. `:CubridReloadSchema`는 스냅샷을 다시 읽고 파일별 결과와 오래된 데이터 상태를 알립니다. `:CubridRestart`는 서버를 다시 시작합니다. `setup`을 다시 호출할 때는 유지할 옵션을 모두 전달합니다.
+Omit `schema_snapshot` to inherit project metadata for each file. An absolute path selects a snapshot for every file. `vim.NIL` disables schema metadata. `:CubridReloadSchema` reloads snapshots and reports each document's availability and stale state. `:CubridRestart` restarts the server. Each `setup` call replaces the previous options, so include every option you want to retain.
 
-기본 설정에서는 서버 하나가 여러 디렉터리의 파일을 처리합니다. 각 파일의 프로젝트 메타데이터는 서버가 따로 찾습니다. Neovim 0.12.5의 이름 없는 버퍼 URI는 `file://`입니다. 현재 서버는 기본 초기화 루트의 상위 디렉터리부터 프로젝트 메타데이터를 찾습니다. 자세한 설정과 제한은 `:help cubrid`를 참조하세요.
+By default, one server handles files in multiple directories and discovers project metadata per file. On Neovim 0.12.5, an unnamed buffer uses `file://`; the current server searches for its project metadata from the parent of the default initialize root. See `:help cubrid` for options and limits.
+
+## Development
+
+Run `just` to list the recipes, or `just --choose` to pick one.
+
+```sh
+just --choose
+just test
+just test-all
+just package
+just readme-diagrams
+```
+
+`just test` runs the portable headless suite that CI runs. `just test-all` adds the native parser cases. They expect a parser worker and runtime at the absolute paths written in the test files. Both need `nvim` and `cubrid-language-server` on `PATH`, plus `cubrid-schema` next to the server. Set `CUBRID_TEST_SERVER` to use another server. Each run writes logs to a fresh directory under `/tmp`, or to an empty `CUBRID_TEST_DIR`. `just package` writes `dist/cubrid.nvim.tar.gz` and verifies it. `just readme-diagrams` regenerates `assets/readme/how-it-works-*.svg` from `assets/readme/source/how-it-works.json` with [Archify](https://github.com/tt-a1i/archify). Set `ARCHIFY` to the Archify skill directory if it is not in `~/.claude/skills/archify`.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
