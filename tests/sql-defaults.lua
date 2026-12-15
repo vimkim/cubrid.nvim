@@ -1,5 +1,5 @@
 local dir = assert(vim.env.CUBRID_TEST_DIR)
-local server = vim.env.CUBRID_TEST_SERVER or '/home/vimkim/gh/cubrid-language-tools/.venv/bin/cubrid-language-server'
+local server = assert(vim.env.CUBRID_TEST_SERVER)
 local notes = {}
 vim.notify = function(message, level) assert(level == vim.log.levels.WARN, 'conflicts use WARN severity'); table.insert(notes, message) end
 local function wait(f, label) assert(vim.wait(12000, f, 20), label) end

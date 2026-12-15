@@ -1,5 +1,5 @@
 local dir = assert(vim.env.CUBRID_TEST_DIR)
-local server = vim.env.CUBRID_TEST_SERVER or '/home/vimkim/gh/cubrid-language-tools/.venv/bin/cubrid-language-server'
+local server = assert(vim.env.CUBRID_TEST_SERVER)
 local notes = {}
 vim.notify = function(message, level) table.insert(notes, message); notes.level = level end
 local old_path = vim.env.PATH

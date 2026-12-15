@@ -182,7 +182,7 @@ just package
 just readme-diagrams
 ```
 
-`just test`는 CI와 같은 이식형 헤드리스 테스트를 실행합니다. `just test-all`은 여기에 네이티브 파서 테스트를 더합니다. 이 테스트는 테스트 파일에 적힌 절대 경로에서 파서 워커와 런타임을 찾습니다. 두 명령 모두 `PATH`에 `nvim`과 `cubrid-language-server`가 있고 서버와 같은 디렉터리에 `cubrid-schema`가 있어야 합니다. 다른 서버로 테스트하려면 `CUBRID_TEST_SERVER`를 지정하세요. 테스트 로그는 실행할 때마다 `/tmp` 아래 새 디렉터리에 남고, 빈 디렉터리를 `CUBRID_TEST_DIR`로 지정하면 그곳에 남습니다. `just package`는 `dist/cubrid.nvim.tar.gz`를 만들고 검증합니다. `just readme-diagrams`는 [Archify](https://github.com/tt-a1i/archify)로 `assets/readme/source/how-it-works.json`에서 `assets/readme/how-it-works-*.svg`를 다시 만듭니다. Archify 스킬이 `~/.claude/skills/archify`에 없다면 `ARCHIFY`에 그 디렉터리를 지정하세요.
+`just test`는 CI와 같은 이식형 헤드리스 테스트를 실행합니다. `just test-all`은 여기에 네이티브 파서 테스트를 더합니다. 이 테스트는 플러그인이 서버에서 찾은 파서 워커와 그 옆 manifest에 적힌 런타임을 사용합니다. 다른 워커와 런타임으로 테스트하려면 `CUBRID_TEST_WORKER`와 `CUBRID_TEST_RUNTIME`에 절대 경로를 지정하세요. 두 명령 모두 `PATH`에 `nvim`과 `cubrid-language-server`가 있고 서버와 같은 디렉터리에 `cubrid-schema`가 있어야 합니다. 다른 서버로 테스트하려면 `CUBRID_TEST_SERVER`를 지정하세요. 테스트 로그는 실행할 때마다 `/tmp` 아래 새 디렉터리에 남고, 빈 디렉터리를 `CUBRID_TEST_DIR`로 지정하면 그곳에 남습니다. `just package`는 `dist/cubrid.nvim.tar.gz`를 만들고 검증합니다. `just readme-diagrams`는 [Archify](https://github.com/tt-a1i/archify)로 `assets/readme/source/how-it-works.json`에서 `assets/readme/how-it-works-*.svg`를 다시 만듭니다. Archify 스킬이 `~/.claude/skills/archify`에 없다면 `ARCHIFY`에 그 디렉터리를 지정하세요.
 
 ## 라이선스
 

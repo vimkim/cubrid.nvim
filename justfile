@@ -10,7 +10,7 @@ default:
 test:
     scripts/test.sh portable
 
-# Run the portable suite plus native parser cases (worker paths are fixed in tests)
+# Run the portable suite plus native parser cases (worker and runtime are discovered)
 test-all:
     scripts/test.sh all
 

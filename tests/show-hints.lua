@@ -6,8 +6,8 @@ local function diagnostic(code)
 end
 vim.cmd('filetype plugin indent on')
 require('cubrid').setup({ server_path = server,
-  parser_worker = '/home/vimkim/gh/cubrid-language-tools/native/parser-worker/build/parser-worker',
-  runtime_prefix = '/home/vimkim/.cub/install/develop/debug' })
+  parser_worker = assert(vim.env.CUBRID_TEST_WORKER),
+  runtime_prefix = assert(vim.env.CUBRID_TEST_RUNTIME) })
 vim.cmd('edit ' .. vim.fn.fnameescape(dir .. '/show-hints.csql'))
 wait(function() return #vim.lsp.get_clients({ name = 'cubrid', bufnr = 0 }) == 1 end, 'native client attached')
 local client = vim.lsp.get_clients({ name = 'cubrid', bufnr = 0 })[1]

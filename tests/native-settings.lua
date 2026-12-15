@@ -1,8 +1,8 @@
 local dir = assert(vim.env.CUBRID_TEST_DIR)
 local root = assert(vim.env.CUBRID_PLUGIN_ROOT)
 local server = assert(vim.env.CUBRID_TEST_SERVER)
-local worker = '/home/vimkim/gh/cubrid-language-tools/native/parser-worker/build/parser-worker'
-local runtime = '/home/vimkim/.cub/install/develop/debug'
+local worker = assert(vim.env.CUBRID_TEST_WORKER)
+local runtime = assert(vim.env.CUBRID_TEST_RUNTIME)
 vim.env.CUBRID_WIRE_LOG = dir .. '/native-settings-wire.jsonl'
 vim.env.CUBRID_INIT_GATE = dir .. '/initialize-release'
 local function wait(predicate, message) assert(vim.wait(12000, predicate, 20), message) end

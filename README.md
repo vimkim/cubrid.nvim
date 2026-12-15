@@ -180,7 +180,7 @@ just package
 just readme-diagrams
 ```
 
-`just test` runs the portable headless suite that CI runs. `just test-all` adds the native parser cases. They expect a parser worker and runtime at the absolute paths written in the test files. Both need `nvim` and `cubrid-language-server` on `PATH`, plus `cubrid-schema` next to the server. Set `CUBRID_TEST_SERVER` to use another server. Each run writes logs to a fresh directory under `/tmp`, or to an empty `CUBRID_TEST_DIR`. `just package` writes `dist/cubrid.nvim.tar.gz` and verifies it. `just readme-diagrams` regenerates `assets/readme/how-it-works-*.svg` from `assets/readme/source/how-it-works.json` with [Archify](https://github.com/tt-a1i/archify). Set `ARCHIFY` to the Archify skill directory if it is not in `~/.claude/skills/archify`.
+`just test` runs the portable headless suite that CI runs. `just test-all` adds the native parser cases. They use the parser worker that the plugin discovers for the server, and the runtime named in the manifest beside it. Set `CUBRID_TEST_WORKER` and `CUBRID_TEST_RUNTIME` to absolute paths to test another pair. Both need `nvim` and `cubrid-language-server` on `PATH`, plus `cubrid-schema` next to the server. Set `CUBRID_TEST_SERVER` to use another server. Each run writes logs to a fresh directory under `/tmp`, or to an empty `CUBRID_TEST_DIR`. `just package` writes `dist/cubrid.nvim.tar.gz` and verifies it. `just readme-diagrams` regenerates `assets/readme/how-it-works-*.svg` from `assets/readme/source/how-it-works.json` with [Archify](https://github.com/tt-a1i/archify). Set `ARCHIFY` to the Archify skill directory if it is not in `~/.claude/skills/archify`.
 
 ## License
 

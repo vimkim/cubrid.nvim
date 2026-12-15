@@ -10,7 +10,7 @@ wait(function() return #notes > 0 end, 'missing server notice')
 assert(notes[1]:find('Install', 1, true) and notes[1]:find('https://github.com/vimkim/cubrid-language-tools/blob/main/docs/install.en.md', 1, true), 'missing server asks for installation with GitHub guide')
 assert(notes.level == vim.log.levels.WARN, 'missing server uses warning severity')
 assert(notes[1]:find('/missing/cubrid-language-server', 1, true) and notes[1]:find('server_path', 1, true) and notes[1]:find(':CubridRestart', 1, true), 'actionable missing executable reported')
-local original = vim.env.CUBRID_TEST_SERVER or '/home/vimkim/gh/cubrid-language-tools/.venv/bin/cubrid-language-server'
+local original = assert(vim.env.CUBRID_TEST_SERVER)
 local copy = dir .. '/no-metadata-server'
 vim.fn.writefile(vim.fn.readfile(original, 'b'), copy, 'b')
 vim.fn.setfperm(copy, 'rwxr-xr-x')

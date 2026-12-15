@@ -1,7 +1,7 @@
 local base = assert(vim.env.CUBRID_TEST_DIR)
-local server = (vim.env.CUBRID_TEST_SERVER or '/home/vimkim/gh/cubrid-language-tools/.venv/bin/cubrid-language-server')
-local worker = '/home/vimkim/gh/cubrid-language-tools/native/parser-worker/build/parser-worker'
-local runtime = '/home/vimkim/.cub/install/develop/debug'
+local server = assert(vim.env.CUBRID_TEST_SERVER)
+local worker = assert(vim.env.CUBRID_TEST_WORKER)
+local runtime = assert(vim.env.CUBRID_TEST_RUNTIME)
 assert(vim.fn.executable(server) == 1 and vim.fn.executable(worker) == 1 and vim.fn.isdirectory(runtime) == 1, 'native prerequisites required')
 local notifications = {}
 vim.lsp.set_log_level('trace')
